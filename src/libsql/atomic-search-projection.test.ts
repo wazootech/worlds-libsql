@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { EmbeddingService } from "@worlds/sdk/search-index/embedding-service";
+import type { EmbeddingService } from "@wazootech/worlds-sdk/search-index/embedding-service";
 import {
   BrokenChunkQueryBuilder,
   count,

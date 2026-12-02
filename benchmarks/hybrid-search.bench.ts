@@ -1,8 +1,8 @@
 import { bench, runBenches } from "./shared/bench.ts";
 import { createClient } from "@libsql/client";
 import { LibsqlSearchIndex } from "@/libsql/search-index/libsql-search-index.ts";
-import { FakeEmbeddingService } from "@worlds/sdk/search-index/embedding-service";
-import type { EmbeddingService } from "@worlds/sdk/search-index/embedding-service";
+import { FakeEmbeddingService } from "@wazootech/worlds-sdk/search-index/embedding-service";
+import type { EmbeddingService } from "@wazootech/worlds-sdk/search-index/embedding-service";
 import {
   createTestLibsqlConnectionDriver,
   setupLibsqlSchemaForTest,

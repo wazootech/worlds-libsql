@@ -10,17 +10,16 @@ bun install
 ```
 
 CI runs `bun install --frozen-lockfile --ignore-scripts` instead. Then validate
-with `bun run ci` (format check, Oxlint, type check, manifest check, tests).
+with `bun run ci` (format check, Oxlint, type check, tests).
 
 ## Conventions
 
-- This repo is the standalone `@worlds/libsql` package. Keep imports local to
+- This repo is the standalone `@wazootech/worlds-libsql` package. Keep imports local to
   this repo and use `@/libsql/...` for in-repo absolute imports.
-- Public exports live in `jsr.json` (what gets published) and are mirrored in
-  `package.json` (what Bun installs and resolves); keep `src/mod.ts` as the root
-  barrel. `bun run check:manifests` fails when the two disagree on exports or
-  dependency ranges (each `jsr:` dependency is an `npm:@jsr/<scope>__<name>`
-  alias in `package.json`).
+- Public exports live in `exports` in `package.json`, with a matching `entry` in
+  `tsdown.config.ts`; keep `src/mod.ts` as the root barrel.
+  `scripts/package-exports.json` lists every exported name: update it when you add
+  or remove one on purpose.
 - Follow the existing JSDoc and naming style in the source files.
 - Run `bun run fmt` before committing, then `bun run ci` before merging.
   `bun fmt` and `bun check` run a same-named `package.json` script if one
@@ -37,7 +36,14 @@ none runs against a real Turso server.
 
 ## Publishing
 
-`jsr` (pinned in `devDependencies`) bundles its own Deno-based publisher and
-downloads it on first use, so no Deno install is needed anywhere. The Publish
-workflow runs on every push to `main` and publishes only when `jsr.json`'s
-`version` is not yet on JSR. `bun run publish:dry` is the local smoke test.
+The published package is `dist/`, which `bun run build` makes. Nothing is bundled
+into it: `deps` in `tsdown.config.ts` fails the build if that changes.
+`dependencies` holds what the built files import, plus `@langchain/core`, which
+`@langchain/textsplitters` needs but doesn't install itself. The built JavaScript
+never loads `@libsql/client`; only the types name it, and the caller passes the
+client in. Keep it that way, so Cloudflare Workers can use the web client.
+
+After a change to exports, dependencies or the build, run
+`bun run build && bun run check:package`. Merging a new `version` to `main`
+publishes it to npm (see [Releases](README.md#releases)). Never run `npm publish`
+by hand.

@@ -1,5 +1,8 @@
-import type { Patch, TransactionContext } from "@worlds/sdk/quad-store";
-import { commitSqlPatch } from "@worlds/sqlite/sql-core";
+import type {
+  Patch,
+  TransactionContext,
+} from "@wazootech/worlds-sdk/quad-store";
+import { commitSqlPatch } from "@wazootech/worlds-sqlite/sql-core";
 import type { LibsqlWorldsSdkBaseOptions } from "@/libsql/libsql-sdk-base-options.ts";
 import {
   createLibsqlCommitDriver,
@@ -18,7 +21,7 @@ export interface CommitPatchToLibsqlOptions extends LibsqlWorldsSdkBaseOptions {
    * maxAtomicStatements is the largest commit written as one atomic batch
    * (default 10,000). Above it the commit is written in non-atomic batches of
    * maxWriteBatchSize with cleanup; see writeCommitStatements in
-   * `@worlds/sqlite/sql-core` for the contract.
+   * `@wazootech/worlds-sqlite/sql-core` for the contract.
    */
   maxAtomicStatements?: number;
 
@@ -34,7 +37,7 @@ export interface CommitPatchToLibsqlOptions extends LibsqlWorldsSdkBaseOptions {
 
 /**
  * commitPatchToLibsql commits a patch and its search-index chunk rows by
- * running the shared `commitSqlPatch` core (`@worlds/sqlite/sql-core`) with the
+ * running the shared `commitSqlPatch` core (`@wazootech/worlds-sqlite/sql-core`) with the
  * LibSQL driver and dialect. Chunking and embedding happen before any write, so
  * an embedding failure writes nothing; the write is one atomic LibSQL batch up
  * to maxAtomicStatements, then chunked with cleanup. A deferred import ends

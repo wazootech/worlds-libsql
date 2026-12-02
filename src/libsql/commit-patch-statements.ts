@@ -1,6 +1,6 @@
 import type { InStatement } from "@libsql/client";
 import type * as rdfjs from "@rdfjs/types";
-import { fromRdfjsTerm } from "@worlds/sdk/quad-store";
+import { fromRdfjsTerm } from "@wazootech/worlds-sdk/quad-store";
 import {
   buildBulkInsertQuads,
   buildDeleteQuadsByQuadIds,

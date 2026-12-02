@@ -20,8 +20,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createClient } from "@libsql/client";
 import { createLibsqlWorldsSdk } from "@/libsql/mod.ts";
-import { createMemoryWorldsSdk } from "@worlds/sdk/memory";
-import { parityCorpus, runParitySuite } from "@worlds/sdk/testing";
+import { createMemoryWorldsSdk } from "@wazootech/worlds-sdk/memory";
+import { parityCorpus, runParitySuite } from "@wazootech/worlds-sdk/testing";
 
 const CHUNKER_DIVERGENT_FIXTURE = "chunkBoundaryWorld";
 

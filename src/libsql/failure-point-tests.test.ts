@@ -7,7 +7,7 @@ import { commitPatchToLibsql } from "@/libsql/commit-patch-to-libsql.ts";
 import { LibsqlQuadStore } from "@/libsql/quad-store/mod.ts";
 import { LibsqlRdfjsStore } from "@/libsql/rdfjs-store/mod.ts";
 import { LibsqlSearchIndexProjector } from "@/libsql/search-index/libsql-search-index-projector.ts";
-import type { EmbeddingService } from "@worlds/sdk/search-index/embedding-service";
+import type { EmbeddingService } from "@wazootech/worlds-sdk/search-index/embedding-service";
 import {
   createTestLibsqlConnectionDriver,
   rejected,
@@ -16,7 +16,7 @@ import {
   testLibsqlSearchQueryBuilder,
 } from "@/libsql/libsql-test-fixtures.ts";
 
-import { hashQuads } from "@worlds/sdk/quad-store";
+import { hashQuads } from "@wazootech/worlds-sdk/quad-store";
 
 const { quad, namedNode, literal } = DataFactory;
 

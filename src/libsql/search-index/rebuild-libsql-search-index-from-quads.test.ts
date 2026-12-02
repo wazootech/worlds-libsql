@@ -2,14 +2,17 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createClient } from "@libsql/client";
 import { DataFactory } from "n3";
-import { FakeEmbeddingService } from "@worlds/sdk/search-index/embedding-service";
+import { FakeEmbeddingService } from "@wazootech/worlds-sdk/search-index/embedding-service";
 import { LibsqlSearchIndexProjector } from "@/libsql/search-index/libsql-search-index-projector.ts";
 import {
   LibsqlQuadStore,
   type LibsqlQuadStoreOptions,
 } from "@/libsql/quad-store/mod.ts";
 import { LibsqlRdfjsStore } from "@/libsql/rdfjs-store/mod.ts";
-import type { Patch, TransactionContext } from "@worlds/sdk/quad-store";
+import type {
+  Patch,
+  TransactionContext,
+} from "@wazootech/worlds-sdk/quad-store";
 import {
   createTestLibsqlConnectionDriver,
   setupLibsqlSchemaForTest,

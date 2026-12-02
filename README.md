@@ -5,59 +5,38 @@
   <br /><br />
   <em>LibSQL/Turso storage and hybrid search backend for Worlds.</em>
   <br /><br />
-  <a href="https://jsr.io/@worlds/libsql"><img src="https://jsr.io/badges/@worlds/libsql" alt="JSR" /></a>
-  <a href="https://jsr.io/@worlds/libsql/score"><img src="https://jsr.io/badges/@worlds/libsql/score" alt="JSR Score" /></a>
+  <a href="https://www.npmjs.com/package/@wazootech/worlds-libsql"><img src="https://img.shields.io/npm/v/@wazootech/worlds-libsql" alt="npm" /></a>
   <a href="https://github.com/wazootech/worlds-libsql"><img src="https://img.shields.io/badge/GitHub-black?logo=github" alt="GitHub" /></a>
   <a href="https://deepwiki.com/wazootech/worlds-libsql"><img src="https://deepwiki.com/badge.svg" alt="Ask DeepWiki" /></a>
 </p>
 
 Standalone LibSQL package extracted from
-[`@worlds/sdk`](https://jsr.io/@worlds/sdk).
+[`@wazootech/worlds-sdk`](https://www.npmjs.com/package/@wazootech/worlds-sdk).
 
 ## Install
 
-### Package managers
-
 ```sh
-# Deno (first-class JSR support)
-deno add jsr:@worlds/libsql
-
-# Bun / npm / pnpm / Yarn (via JSR npm compatibility layer)
-npx jsr add @worlds/libsql
+npm install @wazootech/worlds-libsql @libsql/client       # Node.js 22.13 or newer
+bun add @wazootech/worlds-libsql @libsql/client           # Bun
+deno add npm:@wazootech/worlds-libsql npm:@libsql/client  # Deno
 ```
 
-### CDN (browser / no build step)
+Deno waits a day before it installs a new release. To get one sooner, add
+`--minimum-dependency-age=0` to the command.
 
-[esm.sh](https://esm.sh) serves JSR packages as ES modules — no install, no
-bundler needed.
+You create the LibSQL client and pass it in, so you choose where the data is:
 
-```js
-import { createLibsqlWorldsSdk } from "https://esm.sh/jsr/@worlds/libsql@0.4.1";
-```
+- `createClient` from `@libsql/client` opens a local file (`file:data.db`), an
+  in-memory database (`:memory:`) or a remote database.
+- `createClient` from `@libsql/client/web` has no native code and only connects to
+  a remote database, such as one on Turso. Use it on Cloudflare Workers, with the
+  `nodejs_compat` flag, because this package uses `node:stream`.
 
-With an import map:
-
-```html
-<script type="importmap">
-  {
-    "imports": {
-      "@worlds/libsql": "https://esm.sh/jsr/@worlds/libsql@0.4.1"
-    }
-  }
-</script>
-```
-
-Then a module script:
-
-```js
-import { createLibsqlWorldsSdk } from "@worlds/libsql";
-```
-
-Pin to an exact build for deterministic caching:
-
-```js
-import { createLibsqlWorldsSdk } from "https://esm.sh/jsr/@worlds/libsql@0.4.1?pin=v1724100000";
-```
+Versions up to 0.7.3 were published on JSR as `@worlds/libsql`. Only the name, the
+registry and the license changed: every import path and export is the same, and so
+is the database. Move every Wazoo package in an app at once, because an app that
+mixes old and new names loads two copies of the SPARQL engine, and two copies can
+merge unrelated blank nodes in stored data.
 
 ## Usage
 
@@ -65,7 +44,7 @@ import { createLibsqlWorldsSdk } from "https://esm.sh/jsr/@worlds/libsql@0.4.1?p
 
 ```typescript
 import { createClient } from "@libsql/client";
-import { createLibsqlWorldsSdk } from "@worlds/libsql";
+import { createLibsqlWorldsSdk } from "@wazootech/worlds-libsql";
 
 const databaseClient = createClient({ url: ":memory:" });
 // The factory assembles the three strategy objects internally: a
@@ -81,7 +60,7 @@ await client.import({
   },
 });
 
-const { search, sparql } = await Promise.all([
+const [search, sparql] = await Promise.all([
   client.search({ query: "alice" }),
   client.sparql({
     query: `SELECT ?o WHERE { <http://example.com/alice> <http://example.com/knows> ?o }`,
@@ -93,12 +72,12 @@ const { search, sparql } = await Promise.all([
 
 When you only need SPARQL over an RDF/JS store backed by LibSQL (no chunk
 search, no embeddings), wire `LibsqlRdfjsStore` directly into
-`@wazoo/sparql-engine`'s `WazooSparqlEngine`:
+`@wazootech/sparql-engine`'s `WazooSparqlEngine`:
 
 ```typescript
 import { createClient } from "@libsql/client";
-import type * as rdfjs from "@rdfjs/types";
-import { WazooSparqlEngine } from "@wazoo/sparql-engine";
+import { WazooSparqlEngine } from "@wazootech/sparql-engine";
+import type { WazooSparqlEngineOptions } from "@wazootech/sparql-engine";
 import {
   initializeLibsqlSchema,
   LibsqlConnectionDriver,
@@ -106,7 +85,7 @@ import {
   LibsqlRdfjsStore,
   LibsqlSchemaBuilder,
   LibsqlSearchQueryBuilder,
-} from "@worlds/libsql";
+} from "@wazootech/worlds-libsql";
 
 // A raw LibSQL client — in-memory here, any remote/embedded URL works.
 const databaseClient = createClient({ url: ":memory:" });
@@ -129,7 +108,7 @@ const quadStore = new LibsqlQuadStore({
 
 // SPARQL engine over the same LibSQL-backed store.
 const sparqlEngine = new WazooSparqlEngine({
-  store: store as unknown as rdfjs.Store,
+  store: store as unknown as WazooSparqlEngineOptions["store"],
   createTransaction: () => quadStore.createTransaction(),
 });
 
@@ -149,45 +128,37 @@ const result = await sparqlEngine.execute({
 ## Development
 
 This package consumes the shared, driver-free SQL plan layer from
-[`@worlds/sqlite/sql-core`](https://jsr.io/@worlds/sqlite) — the FTS5
+[`@wazootech/worlds-sqlite/sql-core`](https://www.npmjs.com/package/@wazootech/worlds-sqlite) — the FTS5
 sanitizer/stopwords, `buildChunkFtsValue`, `buildSearchResultId`, the
 `chunks_fts` DDL/triggers, and filter-clause helpers. The LibSQL-specific
 dialect (native `vector32` columns, in-SQL RRF fusion over
 `vector_top_k('idx_chunks_vector', ...)`, and the column-per-position quads
 table) stays local to this repo.
 
-```bash
-bun install
-bun run ci
-```
+`bun install` sets up, `bun run ci` runs every check on the source, and
+`bun run build && bun run check:package` builds the npm package, installs it in an
+empty project, and uses it on Node.js, Bun and Deno, which must all be on your
+PATH. CI runs that on Linux and Windows.
 
-Dry-run a JSR publish locally:
-
-```bash
-bun run publish:dry
-```
-
-## Publishing to JSR
+## Releases
 
 Every push to `main` runs the [Publish workflow](.github/workflows/publish.yml),
-which publishes only when `jsr.json`'s `version` is not yet on JSR:
+which publishes only when `package.json`'s `version` is not yet on npm:
 
 - **Release PR** (bumps `version`): merging it publishes the new version of
-  `@worlds/libsql`.
+  `@wazootech/worlds-libsql`.
 - **Routine PR** (no bump): the Publish job skips green with a notice. That is
   expected, not a failure.
 
-To release, bump `version` in `jsr.json` (minor for additive public API, patch
-for fixes) in the PR that should ship.
-The `jsr` CLI regenerates a `deno.lock` while it checks types; it is
-git-ignored, so the tree stays clean.
+To release, bump `version` in `package.json` (a patch, unless the change breaks
+callers) in the PR that should ship. A version with a suffix, such as
+`0.8.0-rc.0`, goes to the `next` tag instead of `latest`.
 
-One-time setup on [jsr.io/@worlds/libsql](https://jsr.io/@worlds/libsql):
+npm accepts the publish because this repository's `publish.yml` is the package's
+trusted publisher, so there is no npm token to store or rotate. After publishing,
+a second job installs the new version from npm and checks it. If only that job
+fails, re-run it on its own.
 
-1. Open package settings and link `https://github.com/wazootech/worlds-libsql`.
-2. Enable **GitHub Actions publishing** (OIDC). The
-   [publish workflow](.github/workflows/publish.yml) uses `id-token: write`; no
-   JSR token secret is required when OIDC is configured.
-3. Confirm your GitHub account can publish to the `@worlds` org.
+## License
 
-After setup, merging to `main` runs CI, a publish dry-run, and `bunx jsr publish`.
+[MIT](LICENSE). Versions up to 0.7.3, on JSR, are WTFPL.

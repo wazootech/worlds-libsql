@@ -1,4 +1,4 @@
-import { rebuildSqlSearchIndexWithCounts } from "@worlds/sqlite/sql-core";
+import { rebuildSqlSearchIndexWithCounts } from "@wazootech/worlds-sqlite/sql-core";
 import {
   createLibsqlCommitDriver,
   createLibsqlDialect,
@@ -24,7 +24,7 @@ export interface ReadProjectSearchChunksOptions extends ProjectSearchChunksOptio
 /**
  * rebuildLibsqlSearchIndexFromQuads rebuilds FTS and vector chunk rows from the `quads` table without re-importing graph data.
  *
- * It runs the shared `rebuildSqlSearchIndexWithCounts` from `@worlds/sqlite/sql-core`. Without `include`/`exclude` it clears every chunk row just before the first page is written; with either set it clears nothing and replaces only the chunk rows of the matching quads. Chunking and embedding happen before each write, so an embedding failure on the first page changes nothing; a failure on a later page leaves earlier pages indexed and a rerun repairs it.
+ * It runs the shared `rebuildSqlSearchIndexWithCounts` from `@wazootech/worlds-sqlite/sql-core`. Without `include`/`exclude` it clears every chunk row just before the first page is written; with either set it clears nothing and replaces only the chunk rows of the matching quads. Chunking and embedding happen before each write, so an embedding failure on the first page changes nothing; a failure on a later page leaves earlier pages indexed and a rerun repairs it.
  *
  * Use after schema upgrades, label predicate changes, or discovery-index tuning so existing corpora pick up refreshed `fts_value` and vectors.
  */

@@ -4,7 +4,7 @@ import { createClient } from "@libsql/client";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import * as path from "node:path";
-import { createLibsqlWorldsSdk } from "@worlds/libsql";
+import { createLibsqlWorldsSdk } from "@wazootech/worlds-libsql";
 import type { Quad } from "@rdfjs/types";
 import {
   buildHexastorePerfFixtureChecksumInputs,

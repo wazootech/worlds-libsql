@@ -2,7 +2,7 @@ import {
   buildChunksFtsTable,
   buildChunksQuadIdIndex,
   buildChunksTriggers,
-} from "@worlds/sqlite/sql-core";
+} from "@wazootech/worlds-sqlite/sql-core";
 
 /** Maximum embedding dimensions accepted by LibsqlSchemaBuilder (LibSQL / resource guardrail). */
 const LIBSQL_QUERY_BUILDER_MAX_VECTOR_DIMENSIONS = 8192;

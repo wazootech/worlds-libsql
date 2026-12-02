@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { createClient } from "@libsql/client";
 import { DataFactory } from "n3";
 
-import type { WorldsSdkInterface } from "@worlds/sdk";
+import type { WorldsSdkInterface } from "@wazootech/worlds-sdk";
 import type { LibsqlWorldsSdkOptions } from "@/libsql/create-libsql-sdk.ts";
 import { createLibsqlWorldsSdk } from "@/libsql/create-libsql-sdk.ts";
 
