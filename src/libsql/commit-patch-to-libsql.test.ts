@@ -8,9 +8,12 @@ import {
   type LibsqlQuadStoreOptions,
 } from "./quad-store/mod.ts";
 import { LibsqlRdfjsStore } from "./rdfjs-store/mod.ts";
-import type { Patch, TransactionContext } from "@worlds/sdk/quad-store";
+import type {
+  Patch,
+  TransactionContext,
+} from "@wazootech/worlds-sdk/quad-store";
 
-import { FakeEmbeddingService } from "@worlds/sdk/search-index/embedding-service";
+import { FakeEmbeddingService } from "@wazootech/worlds-sdk/search-index/embedding-service";
 import {
   createTestLibsqlConnectionDriver,
   setupLibsqlSchemaForTest,

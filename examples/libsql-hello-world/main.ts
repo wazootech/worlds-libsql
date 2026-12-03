@@ -1,5 +1,5 @@
 import { createClient } from "@libsql/client";
-import { createLibsqlWorldsSdk } from "@worlds/libsql";
+import { createLibsqlWorldsSdk } from "@wazootech/worlds-libsql";
 
 if (import.meta.main) {
   const databaseClient = createClient({ url: ":memory:" });

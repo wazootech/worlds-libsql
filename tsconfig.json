@@ -10,9 +10,10 @@
     "skipLibCheck": true,
     "types": ["node"],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@wazootech/worlds-libsql": ["./src/mod.ts"]
     }
   },
-  "include": ["src", "benchmarks", "examples", "scripts", "types"],
+  "include": ["src", "benchmarks", "examples", "scripts", "tsdown.config.ts"],
   "exclude": ["node_modules"]
 }

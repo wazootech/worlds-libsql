@@ -1,4 +1,4 @@
-import type { SqlProjectionOptions } from "@worlds/sqlite/sql-core";
+import type { SqlProjectionOptions } from "@wazootech/worlds-sqlite/sql-core";
 import { libsqlProjectionOptions } from "./build-search-chunk-statements.ts";
 import type { ProjectSearchChunksOptions } from "./project-search-chunks.ts";
 import { rebuildLibsqlSearchIndexFromQuads } from "./rebuild-libsql-search-index-from-quads.ts";

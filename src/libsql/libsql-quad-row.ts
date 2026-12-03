@@ -1,6 +1,6 @@
 import type * as rdfjs from "@rdfjs/types";
-import { DataFactory } from "@wazoo/sparql-engine/data-model";
-import { toRdfjsTerm } from "@worlds/sdk/quad-store";
+import { DataFactory } from "@wazootech/sparql-engine/data-model";
+import { toRdfjsTerm } from "@wazootech/worlds-sdk/quad-store";
 
 const { quad } = DataFactory;
 

@@ -5,8 +5,8 @@ import type {
   SearchRequest,
   SearchResponse,
   SearchResult,
-} from "@worlds/sdk/search-index";
-import { buildSearchResultId } from "@worlds/sqlite/sql-core";
+} from "@wazootech/worlds-sdk/search-index";
+import { buildSearchResultId } from "@wazootech/worlds-sqlite/sql-core";
 import type { LibsqlWorldsSdkBaseOptions } from "@/libsql/libsql-sdk-base-options.ts";
 import type { LibsqlConnectionDriver } from "@/libsql/libsql-connection-driver.ts";
 import type { LibsqlSearchQueryBuilder } from "./libsql-search-query-builder.ts";

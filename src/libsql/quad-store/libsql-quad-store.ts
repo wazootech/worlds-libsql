@@ -4,12 +4,12 @@ import type {
   ExportResponse,
   ImportRequest,
   QuadStoreInterface,
-} from "@worlds/sdk/quad-store";
+} from "@wazootech/worlds-sdk/quad-store";
 import {
   exportFromRdfjsStore,
   importViaTransaction,
   Transaction,
-} from "@worlds/sdk/quad-store";
+} from "@wazootech/worlds-sdk/quad-store";
 import type { LibsqlWorldsSdkBaseOptions } from "../libsql-sdk-base-options.ts";
 import type { LibsqlConnectionDriver } from "../libsql-connection-driver.ts";
 import type { LibsqlRdfjsStore } from "../rdfjs-store/mod.ts";

@@ -2,10 +2,10 @@ import type { InStatement } from "@libsql/client";
 import type {
   EmbeddedChunk,
   TextSplitterInterface,
-} from "@worlds/sdk/search-index/quad-chunker";
-import type { EmbeddingService } from "@worlds/sdk/search-index/embedding-service";
-import { buildChunkFtsValue } from "@worlds/sqlite/sql-core";
-import type { SqlProjectionOptions } from "@worlds/sqlite/sql-core";
+} from "@wazootech/worlds-sdk/search-index/quad-chunker";
+import type { EmbeddingService } from "@wazootech/worlds-sdk/search-index/embedding-service";
+import { buildChunkFtsValue } from "@wazootech/worlds-sqlite/sql-core";
+import type { SqlProjectionOptions } from "@wazootech/worlds-sqlite/sql-core";
 import type { LibsqlSearchQueryBuilder } from "./libsql-search-query-builder.ts";
 
 /**

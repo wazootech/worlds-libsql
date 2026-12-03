@@ -1,8 +1,8 @@
 import process from "node:process";
 import { createClient } from "@libsql/client";
 import type { Quad } from "@rdfjs/types";
-import type { WorldsSdkInterface } from "@worlds/sdk";
-import { createLibsqlWorldsSdk } from "@worlds/libsql";
+import type { WorldsSdkInterface } from "@wazootech/worlds-sdk";
+import { createLibsqlWorldsSdk } from "@wazootech/worlds-libsql";
 import {
   buildHexastorePerfFixtureChecksumInputs,
   computeHexastorePerfFixtureChecksum,

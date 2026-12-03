@@ -6,8 +6,8 @@ import { LibsqlRdfjsStore } from "@/libsql/rdfjs-store/mod.ts";
 import { LibsqlSearchQueryBuilder } from "@/libsql/search-index/libsql-search-query-builder.ts";
 import type { LibsqlConnectionDriver } from "@/libsql/libsql-connection-driver.ts";
 import { LibsqlSearchIndexProjector } from "@/libsql/search-index/libsql-search-index-projector.ts";
-import type { EmbeddingService } from "@worlds/sdk/search-index/embedding-service";
-import { FakeEmbeddingService } from "@worlds/sdk/search-index/embedding-service";
+import type { EmbeddingService } from "@wazootech/worlds-sdk/search-index/embedding-service";
+import { FakeEmbeddingService } from "@wazootech/worlds-sdk/search-index/embedding-service";
 import {
   createTestLibsqlConnectionDriver,
   setupLibsqlSchemaForTest,

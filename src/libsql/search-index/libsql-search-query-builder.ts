@@ -1,10 +1,10 @@
-import type { SearchRequest } from "@worlds/sdk/search-index";
+import type { SearchRequest } from "@wazootech/worlds-sdk/search-index";
 import {
   buildIncludeExcludeFilterClauses,
   generatePlaceholders,
   sanitizeFtsQuery,
-} from "@worlds/sqlite/sql-core";
-import type { ColumnMapping } from "@worlds/sqlite/sql-core";
+} from "@wazootech/worlds-sqlite/sql-core";
+import type { ColumnMapping } from "@wazootech/worlds-sqlite/sql-core";
 
 export { sanitizeFtsQuery };
 

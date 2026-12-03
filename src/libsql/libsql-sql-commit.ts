@@ -1,11 +1,14 @@
 import type { InStatement } from "@libsql/client";
-import type { SqlCommitDriver, SqlDialect } from "@worlds/sqlite/sql-core";
+import type {
+  SqlCommitDriver,
+  SqlDialect,
+} from "@wazootech/worlds-sqlite/sql-core";
 import {
   DEFAULT_MAX_ATOMIC_STATEMENTS,
   DEFAULT_WRITE_BATCH_SIZE,
-} from "@worlds/sqlite/sql-core";
-import { filterQuads } from "@worlds/sdk/quad-store";
-import type { QuadFilter } from "@worlds/sdk/quad-store";
+} from "@wazootech/worlds-sqlite/sql-core";
+import { filterQuads } from "@wazootech/worlds-sdk/quad-store";
+import type { QuadFilter } from "@wazootech/worlds-sdk/quad-store";
 import {
   buildChunkDeletionStatementsChunked,
   buildDeletionStatementsChunked,

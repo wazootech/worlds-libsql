@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { createClient } from "@libsql/client";
 import { DataFactory } from "n3";
 import type * as rdfjs from "@rdfjs/types";
-import { collectQuadsFromStream } from "@worlds/sdk/quad-store";
+import { collectQuadsFromStream } from "@wazootech/worlds-sdk/quad-store";
 import { LibsqlConnectionDriver } from "@/libsql/libsql-connection-driver.ts";
 import { LibsqlRdfjsStore } from "./mod.ts";
 import {

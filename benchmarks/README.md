@@ -1,6 +1,6 @@
 # Benchmarks
 
-Performance benchmarks for `@worlds/libsql`. **Local only** — there is no CI
+Performance benchmarks for `@wazootech/worlds-libsql`. **Local only** — there is no CI
 regression gate; compare results manually on the same OS and Bun version.
 
 | Resource                                                                    | Purpose                                                        |
@@ -16,7 +16,6 @@ Do not comment on closed perf threads
 [#11](https://github.com/wazootech/worlds-sdk-ts/issues/11)). File a new issue
 with before/after bench output instead.
 
-**JSR:** [`@worlds/libsql`](https://jsr.io/@worlds/libsql) is published on JSR.
 Tables below reflect **main** branch methodology (module preload); they are not
 a substitute for re-running on your machine.
 

@@ -1,16 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type * as rdfjs from "@rdfjs/types";
-import { collectQuadsFromStream } from "@worlds/sdk/quad-store";
-import { runCommitConformanceSuite } from "@worlds/sdk/testing";
+import { collectQuadsFromStream } from "@wazootech/worlds-sdk/quad-store";
+import { runCommitConformanceSuite } from "@wazootech/worlds-sdk/testing";
 import type { InStatement } from "@libsql/client";
 import type {
   CommitConformanceContract,
   CommitConformanceCreateOptions,
   CommitConformanceSubject,
-} from "@worlds/sdk/testing";
+} from "@wazootech/worlds-sdk/testing";
 import { DataFactory } from "n3";
-import { FakeEmbeddingService } from "@worlds/sdk/search-index/embedding-service";
+import { FakeEmbeddingService } from "@wazootech/worlds-sdk/search-index/embedding-service";
 import { LibsqlRdfjsStore } from "@/libsql/rdfjs-store/mod.ts";
 import {
   openDatabase,
