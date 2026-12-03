@@ -24,11 +24,12 @@ with `bun run ci` (format check, Oxlint, type check, tests).
 - Run `bun run fmt` before committing, then `bun run ci` before merging.
   `bun fmt` and `bun check` run a same-named `package.json` script if one
   exists, so the scripts call `bun fmt --no-script` and `bun check --no-script`.
-- `bun run mutation` finds gaps in the tests: Stryker changes the code in small ways
-  and lists every change that no test notices. It runs each week
-  ([`mutation.yml`](.github/workflows/mutation.yml)) and only reports. Locally, run
-  one file: `bun run mutation --mutate src/libsql/libsql-quad-row.ts`. Some survivors behave
-  the same as the original, so don't write a test just to raise the score.
+- After writing tests, run `bun run mutation --mutate src/libsql/libsql-quad-row.ts`
+  on the source files they cover, one by one or with commas. Add `:10-40` to a path
+  to check only those lines. Stryker changes the code in small ways and lists each
+  change that no test noticed ("Survived"). Read that list: each one is a gap in the
+  tests, or a change that makes no difference. Don't write a test just to raise the
+  score, and don't run it in CI.
 
 ## Runtime-neutral tests and benches
 

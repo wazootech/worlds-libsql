@@ -11,8 +11,8 @@
     "!src/libsql/libsql-commit-test-helpers.ts",
     "!src/libsql/libsql-test-fixtures.ts"
   ],
-  "concurrency": 4,
-  "reporters": ["clear-text", "html", "json"],
+  "concurrency": 2,
+  "reporters": ["clear-text", "html"],
   "thresholds": {
     "break": null
   }
