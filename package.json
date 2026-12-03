@@ -68,6 +68,7 @@
     "test": "bun test --timeout 120000",
     "build": "tsdown",
     "check:package": "bun scripts/check-package.ts",
+    "mutation": "stryker run",
     "ci": "bun run fmt:check && bun run lint && bun run check && bun run test"
   },
   "dependencies": {
@@ -80,6 +81,7 @@
     "@wazootech/worlds-sqlite": "^0.8.4"
   },
   "devDependencies": {
+    "@stryker-mutator/core": "10.1.1",
     "@types/n3": "1.26.1",
     "@types/node": "^22.10.0",
     "mitata": "1.0.34",
