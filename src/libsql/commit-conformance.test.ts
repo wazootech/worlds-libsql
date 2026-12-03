@@ -114,8 +114,8 @@ async function createSubject({
     injections,
     commit: async (patch, context) => {
       const transaction = store.createTransaction();
-      transaction.addQuads(patch.insertions ?? []);
       transaction.removeQuads(patch.deletions ?? []);
+      transaction.addQuads(patch.insertions ?? []);
       await transaction.commit(context);
     },
     storedQuads: () =>
