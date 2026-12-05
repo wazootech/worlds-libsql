@@ -5,6 +5,10 @@ import {
   sanitizeFtsQuery,
 } from "@wazootech/worlds-sqlite/sql-core";
 import type { ColumnMapping } from "@wazootech/worlds-sqlite/sql-core";
+import {
+  buildFtsMatchesSql,
+  buildVecMatchesSql,
+} from "./libsql-search-matches-sql.ts";
 
 export { sanitizeFtsQuery };
 
@@ -86,146 +90,47 @@ export class LibsqlSearchQueryBuilder {
     searchBuildOptions: { vectorJson?: string; limit: number },
   ): { sql: string; args: (string | number)[] } {
     const { vectorJson, limit } = searchBuildOptions;
-
-    const { whereClauses, filterArgs } = buildIncludeExcludeFilterClauses(
+    // The filter applies inside each branch, before its LIMIT.
+    const filter = buildIncludeExcludeFilterClauses(
       request,
       CHUNKS_TABLE_COLUMNS,
     );
 
-    const whereFilter =
-      whereClauses.length > 0 ? `WHERE ${whereClauses.join(" AND ")}` : "";
-
-    const hasVector = !!vectorJson;
     const hasQuery = !!request.query && request.query.trim().length > 0;
     const sanitizedQuery = hasQuery ? sanitizeFtsQuery(request.query) : "";
     // A present query with zero searchable tokens (pure punctuation, emoji)
     // must not emit `MATCH ""` — FTS5 crashes on the empty match string.
-    const hasKeyword = sanitizedQuery.length > 0;
+    const fts = sanitizedQuery
+      ? buildFtsMatchesSql(sanitizedQuery, limit, filter)
+      : undefined;
+    const vec = vectorJson
+      ? buildVecMatchesSql(vectorJson, limit, filter)
+      : undefined;
 
-    if (hasVector && hasKeyword) {
-      const args: (string | number)[] = [
-        vectorJson!,
-        limit,
-        sanitizedQuery,
-        limit,
-        ...filterArgs,
-        limit,
-      ];
-
-      const sql = `
-      WITH vec_matches AS (
-        SELECT
-          id AS rowid,
-          row_number() OVER (PARTITION BY NULL) AS rank_number
-        FROM
-          vector_top_k('idx_chunks_vector', vector32(?), ?)
-      ),
-      fts_matches AS (
-        SELECT
-          rowid,
-          row_number() OVER (ORDER BY rank) AS rank_number,
-          rank AS score
-        FROM
-          chunks_fts
-        WHERE
-          chunks_fts MATCH ?
-        LIMIT ?
-      ), final AS (
-        SELECT
-          chunks.subject,
-          chunks.predicate,
-          chunks.graph,
-          chunks.value,
-          (
-            COALESCE(1.0 / (60 + fts_matches.rank_number), 0.0) * 1.0 + 
+    if (vec && fts) {
+      return finalSearchSql(
+        `vec_matches AS (${vec.sql}), fts_matches AS (${fts.sql})`,
+        `(
+            COALESCE(1.0 / (60 + fts_matches.rank_number), 0.0) * 1.0 +
             COALESCE(1.0 / (60 + vec_matches.rank_number), 0.0) * 1.0
-          ) AS combined_rank
-        FROM
-          fts_matches
+          )`,
+        `fts_matches
           FULL OUTER JOIN vec_matches ON vec_matches.rowid = fts_matches.rowid
-          JOIN chunks ON chunks.id = COALESCE(fts_matches.rowid, vec_matches.rowid)
-        ${whereFilter}
-        ORDER BY
-          combined_rank DESC
-        LIMIT ?
-      )
-      SELECT * FROM final;
-    `;
-      return { sql, args };
+          JOIN chunks ON chunks.id = COALESCE(fts_matches.rowid, vec_matches.rowid)`,
+        [...vec.args, ...fts.args, limit],
+      );
     }
 
-    if (hasVector) {
-      const args: (string | number)[] = [
-        vectorJson!,
-        limit,
-        ...filterArgs,
-        limit,
-      ];
-
-      const sql = `
-      WITH vec_matches AS (
-        SELECT
-          id AS rowid,
-          row_number() OVER (PARTITION BY NULL) AS rank_number
-        FROM
-          vector_top_k('idx_chunks_vector', vector32(?), ?)
-      ), final AS (
-        SELECT
-          chunks.subject,
-          chunks.predicate,
-          chunks.graph,
-          chunks.value,
-          COALESCE(1.0 / (60 + vec_matches.rank_number), 0.0) AS combined_rank
-        FROM
-          vec_matches
-          JOIN chunks ON chunks.id = vec_matches.rowid
-        ${whereFilter}
-        ORDER BY
-          combined_rank DESC
-        LIMIT ?
-      )
-      SELECT * FROM final;
-    `;
-      return { sql, args };
-    }
-
-    if (hasKeyword) {
-      const args: (string | number)[] = [
-        sanitizedQuery,
-        limit,
-        ...filterArgs,
-        limit,
-      ];
-
-      const sql = `
-      WITH fts_matches AS (
-        SELECT
-          rowid,
-          row_number() OVER (ORDER BY rank) AS rank_number,
-          rank AS score
-        FROM
-          chunks_fts
-        WHERE
-          chunks_fts MATCH ?
-        LIMIT ?
-      ), final AS (
-        SELECT
-          chunks.subject,
-          chunks.predicate,
-          chunks.graph,
-          chunks.value,
-          COALESCE(1.0 / (60 + fts_matches.rank_number), 0.0) AS combined_rank
-        FROM
-          fts_matches
-          JOIN chunks ON chunks.id = fts_matches.rowid
-        ${whereFilter}
-        ORDER BY
-          combined_rank DESC
-        LIMIT ?
-      )
-      SELECT * FROM final;
-    `;
-      return { sql, args };
+    const single = vec
+      ? { name: "vec_matches", part: vec }
+      : fts && { name: "fts_matches", part: fts };
+    if (single) {
+      return finalSearchSql(
+        `${single.name} AS (${single.part.sql})`,
+        `COALESCE(1.0 / (60 + ${single.name}.rank_number), 0.0)`,
+        `${single.name} JOIN chunks ON chunks.id = ${single.name}.rowid`,
+        [...single.part.args, limit],
+      );
     }
 
     return {
@@ -233,4 +138,30 @@ export class LibsqlSearchQueryBuilder {
       args: [],
     };
   }
+}
+
+/** finalSearchSql ranks the joined branch matches and keeps the best `limit`. */
+function finalSearchSql(
+  matches: string,
+  rank: string,
+  from: string,
+  args: (string | number)[],
+): { sql: string; args: (string | number)[] } {
+  const sql = `
+      WITH ${matches}, final AS (
+        SELECT
+          chunks.subject,
+          chunks.predicate,
+          chunks.graph,
+          chunks.value,
+          ${rank} AS combined_rank
+        FROM
+          ${from}
+        ORDER BY
+          combined_rank DESC
+        LIMIT ?
+      )
+      SELECT * FROM final;
+    `;
+  return { sql, args };
 }
