@@ -31,7 +31,7 @@ jobs:
           src/libsql/quad-store/libsql-quad-query-builder.ts 197
           src/libsql/rdfjs-store/libsql-rdfjs-store.test.ts 394
           src/libsql/search-index/libsql-search-index.test.ts 351
-          src/libsql/search-index/libsql-search-query-builder.ts 205
+          src/libsql/search-index/libsql-search-query-builder.ts 135
           ALLOW
           fail=0
           while read -r f; do
