@@ -6,6 +6,7 @@
   <em>LibSQL/Turso storage and hybrid search backend for Worlds.</em>
   <br /><br />
   <a href="https://www.npmjs.com/package/@wazootech/worlds-libsql"><img src="https://img.shields.io/npm/v/@wazootech/worlds-libsql" alt="npm" /></a>
+  <a href="https://www.npmjs.com/package/@wazootech/worlds-libsql"><img src="https://img.shields.io/npm/dm/%40wazootech%2Fworlds-libsql" alt="npm downloads" /></a>
   <a href="https://github.com/wazootech/worlds-libsql"><img src="https://img.shields.io/badge/GitHub-black?logo=github" alt="GitHub" /></a>
   <a href="https://deepwiki.com/wazootech/worlds-libsql"><img src="https://deepwiki.com/badge.svg" alt="Ask DeepWiki" /></a>
 </p>
