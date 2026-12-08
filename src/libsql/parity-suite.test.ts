@@ -10,8 +10,11 @@
  *   - chunkBoundaryWorld is excluded via the harness's fixtures override:
  *     libsql chunks literals at 1000 chars (the chunker divergence); memory
  *     has no chunker, so chunk-derived search ids/text cannot be compared.
- *   - rdfStarWorld reports under its declared gate (libsql cannot store
- *     RDF-star; the fixture can never fail the suite).
+ *   - rdfStarWorld is excluded the same way until worlds-sdk-ts#341: the
+ *     harness's round-trip check compares export order, and libsql exports
+ *     in quad-hash order, which changes when re-import relabels the reifier
+ *     blank node. Its triple terms and SPARQL cases are covered by
+ *     triple-term.test.ts.
  *
  * Search ordering is compared set-wise (strictSearchOrder: false): bm25
  * ranking vs scan order is an engine detail, not a parity contract.
@@ -23,7 +26,11 @@ import { createLibsqlWorldsSdk } from "@/libsql/mod.ts";
 import { createMemoryWorldsSdk } from "@wazootech/worlds-sdk/memory";
 import { parityCorpus, runParitySuite } from "@wazootech/worlds-sdk/testing";
 
-const CHUNKER_DIVERGENT_FIXTURE = "chunkBoundaryWorld";
+const EXEMPT_FIXTURES = new Set([
+  "chunkBoundaryWorld",
+  // worlds-sdk-ts#341: round-trip check depends on export order.
+  "rdfStarWorld",
+]);
 
 function createLibsqlWorldsSdkForParity() {
   const client = createClient({ url: ":memory:" });
@@ -32,7 +39,7 @@ function createLibsqlWorldsSdkForParity() {
 
 test("parity suite - libsql agrees with the in-memory reference on the corpus", async () => {
   const fixtures = parityCorpus.fixtures.filter(
-    (fixture) => fixture.name !== CHUNKER_DIVERGENT_FIXTURE,
+    (fixture) => !EXEMPT_FIXTURES.has(fixture.name),
   );
 
   const report = await runParitySuite({
