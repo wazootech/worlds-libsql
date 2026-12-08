@@ -1,4 +1,5 @@
 import type { SearchRequest } from "@wazootech/worlds-sdk/search-index";
+import { blobTextColumn } from "@/libsql/libsql-text-column.ts";
 import {
   buildIncludeExcludeFilterClauses,
   generatePlaceholders,
@@ -150,10 +151,10 @@ function finalSearchSql(
   const sql = `
       WITH ${matches}, final AS (
         SELECT
-          chunks.subject,
-          chunks.predicate,
-          chunks.graph,
-          chunks.value,
+          ${blobTextColumn("chunks.subject", "subject")},
+          ${blobTextColumn("chunks.predicate", "predicate")},
+          ${blobTextColumn("chunks.graph", "graph")},
+          ${blobTextColumn("chunks.value", "value")},
           ${rank} AS combined_rank
         FROM
           ${from}

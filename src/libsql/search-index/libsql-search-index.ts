@@ -9,6 +9,7 @@ import type {
 import { buildSearchResultId } from "@wazootech/worlds-sqlite/sql-core";
 import type { LibsqlWorldsSdkBaseOptions } from "@/libsql/libsql-sdk-base-options.ts";
 import type { LibsqlConnectionDriver } from "@/libsql/libsql-connection-driver.ts";
+import { textColumnValue } from "@/libsql/libsql-text-column.ts";
 import type { LibsqlSearchQueryBuilder } from "./libsql-search-query-builder.ts";
 import { rebuildLibsqlSearchIndexFromQuads } from "./rebuild-libsql-search-index-from-quads.ts";
 
@@ -95,10 +96,10 @@ export class LibsqlSearchIndex implements SearchIndexInterface {
       if (score < minScore) continue;
 
       const searchResultBase = {
-        subject: String(row["subject"]),
-        predicate: String(row["predicate"]),
-        graph: String(row["graph"]),
-        text: String(row["value"]),
+        subject: textColumnValue(row["subject"]),
+        predicate: textColumnValue(row["predicate"]),
+        graph: textColumnValue(row["graph"]),
+        text: textColumnValue(row["value"]),
       };
       results.push({
         id: await buildSearchResultId(searchResultBase),

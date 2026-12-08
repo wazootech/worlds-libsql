@@ -1,3 +1,4 @@
+import { blobTextColumn } from "../libsql-text-column.ts";
 import { buildLibsqlQuadPatternWhereClause } from "./libsql-quad-pattern-where.ts";
 import type { LibsqlQuadPattern } from "./libsql-quad-pattern-where.ts";
 
@@ -85,7 +86,7 @@ export function buildMatchQuadsQuery(
   }
 
   return {
-    sql: `SELECT id, s, s_type, p, o, o_type, o_datatype, o_lang, o_dir, g, g_type FROM quads ${whereClause} ORDER BY id ASC${limitClause}`,
+    sql: `SELECT id, ${blobTextColumn("s")}, s_type, ${blobTextColumn("p")}, ${blobTextColumn("o")}, o_type, o_datatype, o_lang, o_dir, ${blobTextColumn("g")}, g_type FROM quads ${whereClause} ORDER BY id ASC${limitClause}`,
     args,
   };
 }
