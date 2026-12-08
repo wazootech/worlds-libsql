@@ -3,6 +3,7 @@ import { DataFactory } from "@wazootech/sparql-engine/data-model";
 import { toRdfjsTerm } from "@wazootech/worlds-sdk/quad-store";
 import { textColumnValue } from "./libsql-text-column.ts";
 import { parseLiteralDirection } from "./literal-direction.ts";
+import { TRIPLE_TERM_TYPE, decodeTripleTerm } from "./triple-term.ts";
 
 const { literal, quad } = DataFactory;
 
@@ -31,9 +32,13 @@ export function quadFromLibsqlRow(row: Record<string, unknown>): rdfjs.Quad {
 
 /**
  * objectFromLibsqlRow rebuilds the object term. A directional literal is built
- * here because the shared `toRdfjsTerm` has no direction (worlds-sdk-ts#332).
+ * here because the shared `toRdfjsTerm` has no direction (worlds-sdk-ts#332),
+ * and a triple term because it has no triple terms (see triple-term.ts).
  */
 function objectFromLibsqlRow(row: Record<string, unknown>): rdfjs.Quad_Object {
+  if (row.o_type === TRIPLE_TERM_TYPE) {
+    return decodeTripleTerm(textColumnValue(row.o));
+  }
   const direction = parseLiteralDirection(row.o_dir);
   if (row.o_type === "Literal" && row.o_lang && direction) {
     return literal(textColumnValue(row.o), {
