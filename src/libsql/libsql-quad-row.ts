@@ -1,8 +1,9 @@
 import type * as rdfjs from "@rdfjs/types";
 import { DataFactory } from "@wazootech/sparql-engine/data-model";
 import { toRdfjsTerm } from "@wazootech/worlds-sdk/quad-store";
+import { parseLiteralDirection } from "./literal-direction.ts";
 
-const { quad } = DataFactory;
+const { literal, quad } = DataFactory;
 
 /**
  * quadFromLibsqlRow reconstructs an RDF/JS quad from a LibSQL `quads` table row.
@@ -18,16 +19,30 @@ export function quadFromLibsqlRow(row: Record<string, unknown>): rdfjs.Quad {
     termType: "NamedNode",
     value: String(row.p),
   }) as rdfjs.Quad_Predicate;
-  const object = toRdfjsTerm({
-    termType: String(row.o_type),
-    value: String(row.o),
-    language: row.o_lang ? String(row.o_lang) : undefined,
-    datatype: row.o_datatype ? String(row.o_datatype) : undefined,
-  }) as rdfjs.Quad_Object;
   const graph = toRdfjsTerm({
     termType: String(row.g_type),
     value: String(row.g),
   }) as rdfjs.Quad_Graph;
 
-  return quad(subject, predicate, object, graph);
+  return quad(subject, predicate, objectFromLibsqlRow(row), graph);
+}
+
+/**
+ * objectFromLibsqlRow rebuilds the object term. A directional literal is built
+ * here because the shared `toRdfjsTerm` has no direction (worlds-sdk-ts#332).
+ */
+function objectFromLibsqlRow(row: Record<string, unknown>): rdfjs.Quad_Object {
+  const direction = parseLiteralDirection(row.o_dir);
+  if (row.o_type === "Literal" && row.o_lang && direction) {
+    return literal(String(row.o), {
+      language: String(row.o_lang),
+      direction,
+    });
+  }
+  return toRdfjsTerm({
+    termType: String(row.o_type),
+    value: String(row.o),
+    language: row.o_lang ? String(row.o_lang) : undefined,
+    datatype: row.o_datatype ? String(row.o_datatype) : undefined,
+  }) as rdfjs.Quad_Object;
 }

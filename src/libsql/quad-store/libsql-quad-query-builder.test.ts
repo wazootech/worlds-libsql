@@ -27,20 +27,22 @@ test("buildBulkInsertQuads - chunks rows under SQLite host-parameter budget", ()
   assert.deepStrictEqual(statements.length, 2);
   assert.deepStrictEqual(
     (
-      statements[0].sql.match(/\(\?, \?, \?, \?, \?, \?, \?, \?, \?, \?\)/g) ??
-      []
+      statements[0].sql.match(
+        /\(\?, \?, \?, \?, \?, \?, \?, \?, \?, \?, \?\)/g,
+      ) ?? []
     ).length,
     80,
   );
-  assert.deepStrictEqual(statements[0].args.length, 800);
+  assert.deepStrictEqual(statements[0].args.length, 880);
   assert.deepStrictEqual(
     (
-      statements[1].sql.match(/\(\?, \?, \?, \?, \?, \?, \?, \?, \?, \?\)/g) ??
-      []
+      statements[1].sql.match(
+        /\(\?, \?, \?, \?, \?, \?, \?, \?, \?, \?, \?\)/g,
+      ) ?? []
     ).length,
     5,
   );
-  assert.deepStrictEqual(statements[1].args.length, 50);
+  assert.deepStrictEqual(statements[1].args.length, 55);
 });
 
 test("buildBulkInsertQuads - single row matches buildInsertQuad shape", () => {
@@ -53,6 +55,7 @@ test("buildBulkInsertQuads - single row matches buildInsertQuad shape", () => {
     o_type: "Literal",
     o_datatype: "http://www.w3.org/2001/XMLSchema#string",
     o_lang: "en",
+    o_dir: "rtl",
     g: "urn:graph",
     g_type: "NamedNode",
   };
@@ -62,6 +65,7 @@ test("buildBulkInsertQuads - single row matches buildInsertQuad shape", () => {
 
   assert.deepStrictEqual(bulkStatement.sql, singleStatement.sql);
   assert.deepStrictEqual(bulkStatement.args, singleStatement.args);
+  assert.deepStrictEqual(singleStatement.args.slice(7, 9), ["en", "rtl"]);
 });
 
 test("buildMatchQuadsQuery - exact xsd:string literal seek matches the stored datatype IRI", () => {

@@ -1,29 +1,15 @@
-import type * as rdfjs from "@rdfjs/types";
+import { buildLibsqlQuadPatternWhereClause } from "./libsql-quad-pattern-where.ts";
+import type { LibsqlQuadPattern } from "./libsql-quad-pattern-where.ts";
 
-const rdfLangStringIri =
-  "http://www.w3.org/1999/02/22-rdf-syntax-ns#langString";
-
-const xsdStringIri = "http://www.w3.org/2001/XMLSchema#string";
-
-export interface LibsqlQuadPattern {
-  subject: rdfjs.Term | null;
-
-  predicate: rdfjs.Term | null;
-
-  object: rdfjs.Term | null;
-
-  graph: rdfjs.Term | null;
-}
-
-export interface LibsqlQuadPatternWhereClause {
-  conditions: string[];
-
-  args: (string | null)[];
-}
+export { buildLibsqlQuadPatternWhereClause } from "./libsql-quad-pattern-where.ts";
+export type {
+  LibsqlQuadPattern,
+  LibsqlQuadPatternWhereClause,
+} from "./libsql-quad-pattern-where.ts";
 
 export const DEFAULT_LIBSQL_MATCH_PAGE_SIZE = 1000;
 
-const BULK_INSERT_QUAD_COLUMN_COUNT = 10;
+const BULK_INSERT_QUAD_COLUMN_COUNT = 11;
 
 export const BULK_INSERT_QUAD_ROWS_PER_STATEMENT = 80;
 
@@ -43,6 +29,9 @@ export interface InsertQuadRow {
   o_datatype?: string | null;
 
   o_lang?: string | null;
+
+  /** o_dir is the base direction ("ltr" or "rtl") of a directional literal object, else null. */
+  o_dir?: string | null;
 
   g: string;
 
@@ -96,7 +85,7 @@ export function buildMatchQuadsQuery(
   }
 
   return {
-    sql: `SELECT id, s, s_type, p, o, o_type, o_datatype, o_lang, g, g_type FROM quads ${whereClause} ORDER BY id ASC${limitClause}`,
+    sql: `SELECT id, s, s_type, p, o, o_type, o_datatype, o_lang, o_dir, g, g_type FROM quads ${whereClause} ORDER BY id ASC${limitClause}`,
     args,
   };
 }
@@ -141,7 +130,7 @@ export function buildBulkInsertQuads(
       rowOffset + BULK_INSERT_QUAD_ROWS_PER_STATEMENT,
     );
     const valuePlaceholders = rowBatch
-      .map(() => "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .map(() => "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
       .join(", ");
     const args: (string | null)[] = [];
 
@@ -155,6 +144,7 @@ export function buildBulkInsertQuads(
         insertQuadRow.o_type,
         insertQuadRow.o_datatype ?? null,
         insertQuadRow.o_lang ?? null,
+        insertQuadRow.o_dir ?? null,
         insertQuadRow.g,
         insertQuadRow.g_type,
       );
@@ -170,70 +160,12 @@ export function buildBulkInsertQuads(
     }
 
     statements.push({
-      sql: `INSERT OR REPLACE INTO quads (id, s, s_type, p, o, o_type, o_datatype, o_lang, g, g_type) VALUES ${valuePlaceholders}`,
+      sql: `INSERT OR REPLACE INTO quads (id, s, s_type, p, o, o_type, o_datatype, o_lang, o_dir, g, g_type) VALUES ${valuePlaceholders}`,
       args,
     });
   }
 
   return statements;
-}
-
-export function buildLibsqlQuadPatternWhereClause(
-  pattern: LibsqlQuadPattern,
-): LibsqlQuadPatternWhereClause {
-  const conditions: string[] = [];
-  const args: (string | null)[] = [];
-
-  appendTermCondition(conditions, args, "s", "s_type", pattern.subject);
-  appendTermCondition(conditions, args, "o", "o_type", pattern.object);
-
-  if (pattern.predicate) {
-    conditions.push("p = ?");
-    args.push(pattern.predicate.value);
-  }
-
-  appendTermCondition(conditions, args, "g", "g_type", pattern.graph);
-
-  return { conditions, args };
-}
-
-function appendTermCondition(
-  conditions: string[],
-  args: (string | null)[],
-  valueColumn: string,
-  typeColumn: string,
-  term: rdfjs.Term | null,
-): void {
-  if (!term) return;
-
-  conditions.push(`${valueColumn} = ?`);
-  args.push(term.value);
-
-  conditions.push(`${typeColumn} = ?`);
-  args.push(term.termType);
-
-  if (term.termType === "Literal") {
-    const literalTerm = term as rdfjs.Literal;
-    if (literalTerm.language) {
-      conditions.push(`o_lang = ?`);
-      args.push(literalTerm.language);
-    }
-    if (literalTerm.datatype) {
-      const datatypeValue = literalTerm.datatype.value;
-      if (datatypeValue === xsdStringIri) {
-        conditions.push(
-          `(o_datatype IS NULL OR o_datatype = '' OR o_datatype = '${xsdStringIri}')`,
-        );
-      } else if (datatypeValue === rdfLangStringIri) {
-        conditions.push(
-          `(o_datatype IS NULL OR o_datatype = '' OR o_datatype = '${rdfLangStringIri}')`,
-        );
-      } else {
-        conditions.push(`o_datatype = ?`);
-        args.push(datatypeValue);
-      }
-    }
-  }
 }
 
 export function buildWipeAllGraphDataStatements(): Array<{

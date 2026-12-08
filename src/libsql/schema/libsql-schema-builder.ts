@@ -65,6 +65,7 @@ export class LibsqlSchemaBuilder {
     o_type TEXT NOT NULL,
     o_datatype TEXT,
     o_lang TEXT,
+    o_dir TEXT,
     g TEXT NOT NULL,
     g_type TEXT NOT NULL
   )`;
@@ -99,6 +100,14 @@ export class LibsqlSchemaBuilder {
 
   public buildLibsqlChunksTriggers(): string[] {
     return buildChunksTriggers();
+  }
+
+  /**
+   * buildMigrateQuadsDirectionColumn returns DDL to add o_dir, the base
+   * direction of a directional literal, when upgrading legacy databases.
+   */
+  public buildMigrateQuadsDirectionColumn(): string {
+    return "ALTER TABLE quads ADD COLUMN o_dir TEXT";
   }
 
   /**
