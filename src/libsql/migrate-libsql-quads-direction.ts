@@ -1,3 +1,4 @@
+import { blobTextColumn } from "./libsql-text-column.ts";
 import { hashQuad } from "@wazootech/worlds-sdk/quad-store";
 import type { LibsqlConnectionDriver } from "./libsql-connection-driver.ts";
 import { quadFromLibsqlRow } from "./libsql-quad-row.ts";
@@ -40,7 +41,7 @@ export async function backfillLibsqlQuadsDirection(
   connection: LibsqlConnectionDriver,
 ): Promise<void> {
   const result = await connection.execute({
-    sql: "SELECT id, s, s_type, p, o, o_type, o_datatype, o_lang, g, g_type FROM quads WHERE o_datatype = ? AND o_dir IS NULL",
+    sql: `SELECT id, ${blobTextColumn("s")}, s_type, ${blobTextColumn("p")}, ${blobTextColumn("o")}, o_type, o_datatype, o_lang, ${blobTextColumn("g")}, g_type FROM quads WHERE o_datatype = ? AND o_dir IS NULL`,
     args: [rdfDirLangStringIri],
   });
   for (const row of result.rows) {
