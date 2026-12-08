@@ -7,6 +7,7 @@ import {
   buildSelectExistingQuadIds,
 } from "./quad-store/libsql-quad-query-builder.ts";
 import type { LibsqlConnectionDriver } from "./libsql-connection-driver.ts";
+import { literalDirection } from "./literal-direction.ts";
 import type { LibsqlSearchQueryBuilder } from "./search-index/libsql-search-query-builder.ts";
 
 /**
@@ -106,6 +107,7 @@ export function buildRelationalStatements(
       o_type: object.termType,
       o_datatype: object.datatype,
       o_lang: object.language,
+      o_dir: literalDirection(quad.object),
       g: graph.value,
       g_type: graph.termType,
     };

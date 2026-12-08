@@ -1,5 +1,6 @@
 import type { LibsqlConnectionDriver } from "./libsql-connection-driver.ts";
 import type { LibsqlSchemaBuilder } from "./schema/libsql-schema-builder.ts";
+import { migrateLibsqlQuadsDirection } from "./migrate-libsql-quads-direction.ts";
 
 /**
  * initializeLibsqlSchema synchronously checks and creates the full set of persistent tables needed.
@@ -13,6 +14,7 @@ export async function initializeLibsqlSchema(
   for (const ddl of schemaBuilder.buildTables()) {
     await connection.execute({ sql: ddl });
   }
+  await migrateLibsqlQuadsDirection(connection, schemaBuilder);
   for (const ddl of schemaBuilder.buildIndexes()) {
     await connection.execute({ sql: ddl });
   }
