@@ -8,7 +8,6 @@ import {
 } from "./quad-store/libsql-quad-query-builder.ts";
 import type { LibsqlConnectionDriver } from "./libsql-connection-driver.ts";
 import { literalDirection } from "./literal-direction.ts";
-import { encodeTripleTerm } from "./triple-term.ts";
 import type { LibsqlSearchQueryBuilder } from "./search-index/libsql-search-query-builder.ts";
 
 /**
@@ -104,10 +103,7 @@ export function buildRelationalStatements(
       s: subject.value,
       s_type: subject.termType,
       p: quad.predicate.value,
-      o:
-        quad.object.termType === "Quad"
-          ? encodeTripleTerm(quad.object)
-          : object.value,
+      o: object.value,
       o_type: object.termType,
       o_datatype: object.datatype,
       o_lang: object.language,

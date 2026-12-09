@@ -1,6 +1,6 @@
 import type * as rdfjs from "@rdfjs/types";
 import { literalDirection } from "../literal-direction.ts";
-import { encodeTripleTerm } from "../triple-term.ts";
+import { fromRdfjsTerm } from "@wazootech/worlds-sdk/quad-store";
 
 const rdfLangStringIri =
   "http://www.w3.org/1999/02/22-rdf-syntax-ns#langString";
@@ -58,7 +58,7 @@ function appendTermCondition(
   if (!term) return;
 
   conditions.push(`${valueColumn} = ?`);
-  args.push(term.termType === "Quad" ? encodeTripleTerm(term) : term.value);
+  args.push(fromRdfjsTerm(term).value);
 
   conditions.push(`${typeColumn} = ?`);
   args.push(term.termType);
